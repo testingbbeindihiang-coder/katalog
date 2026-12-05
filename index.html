@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Katalog Blibli Elektronik Indihiang</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--tx:#14213d;--mut:#5b6785;--bl:#0a5cd6;--or:#f26a1b;--bd:#dfe6f1}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1524;--card:#17213a;--tx:#eaf0ff;--mut:#9aa8c7;--bl:#5b9bff;--or:#ff8a4a;--bd:#2a3858}}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:var(--bl);color:#fff;padding:18px 16px 14px}
+.wrap{max-width:1100px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:20px;margin:0;font-weight:800}
+.sub{font-size:13px;opacity:.85;margin:2px 0 12px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:600}
+.b1{background:var(--or);color:#fff}.b2{background:rgba(255,255,255,.18);color:#fff}
+.b3{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}.bd{background:#d93636;color:#fff}
+input,textarea,select{font:inherit;width:100%;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+textarea{min-height:80px}
+.bar{display:flex;gap:8px;flex-wrap:wrap}.bar input{flex:2;min-width:180px}.bar select{flex:1;min-width:120px}
+main{padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
+.card img,.ph{width:100%;aspect-ratio:1;object-fit:cover;background:var(--bd);display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px}
+.ci{padding:12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.kt{font-size:12px;color:var(--mut)}.nm{font-weight:600;font-size:15px}
+.hg{font-weight:800;color:var(--or);font-size:17px}
+.ad{display:flex;gap:6px;padding:0 12px 12px}.ad button{flex:1;padding:8px;font-size:13px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.ov.on{display:flex}
+.pn{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px;display:flex;flex-direction:column;gap:10px}
+@media(min-width:640px){.ov{align-items:center}.pn{border-radius:18px}}
+label{font-size:13px;color:var(--mut);margin-bottom:-6px}
+.pre{white-space:pre-wrap;line-height:1.55;font-size:14px}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;z-index:20;font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><div><h1>Blibli Elektronik Indihiang</h1></div>
+  <div><button class="b2" id="btnAdmin">Admin</button></div></div>
+  <p class="sub">Katalog produk elektronik, harga dan spesifikasi</p>
+  <div class="bar"><input id="q" placeholder="Cari produk..."><select id="kat"><option value="">Semua kategori</option></select></div>
+</div></header>
+<main><div class="wrap">
+  <div id="adminBar" style="display:none;margin-bottom:14px"><button class="b1" id="btnTambah">+ Tambah produk</button> <button class="b3" id="btnKeluar">Keluar</button></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">Belum ada produk yang cocok.</div>
+</div></main>
+
+<div class="ov" id="ovLogin"><div class="pn">
+  <h2 style="margin:0">Masuk admin</h2>
+  <label>Email</label><input id="lEmail" type="email" value="Testingbbeindihiang@gmail.com">
+  <label>Password</label><input id="lPass" type="password">
+  <button class="b1" id="btnMasuk">Masuk</button><button class="b3" data-close>Batal</button>
+</div></div>
+
+<div class="ov" id="ovForm"><div class="pn">
+  <h2 style="margin:0" id="fJudul">Tambah produk</h2>
+  <label>Nama produk</label><input id="fNama">
+  <label>Harga (angka saja, tanpa titik)</label><input id="fHarga" inputmode="numeric">
+  <label>Kategori</label><input id="fKat" list="dKat" placeholder="Contoh: TV, Kulkas, Mesin Cuci"><datalist id="dKat"></datalist>
+  <label>Deskripsi</label><textarea id="fDesk"></textarea>
+  <label>Spesifikasi</label><textarea id="fSpek"></textarea>
+  <label>Foto produk</label><input id="fFoto" type="file" accept="image/*">
+  <div class="kt" id="fFotoInfo"></div>
+  <button class="b1" id="btnSimpan">Simpan</button><button class="b3" data-close>Batal</button>
+</div></div>
+
+<div class="ov" id="ovDetail"><div class="pn" id="detail"></div></div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SB_URL='https://dzuzzmdgmvcecqdeavmn.supabase.co';
+const SB_KEY='sb_publishable_GrA4PYBZu5Dhyyu53zKjUw_v8FIfTSZ';
+const ADMIN='testingbbeindihiang@gmail.com';
+const db=supabase.createClient(SB_URL,SB_KEY);
+let data=[],isAdmin=false,editId=null,fotoLama='';
+const $=id=>document.getElementById(id);
+const rp=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3200)}
+function buka(id){$(id).classList.add('on')}
+function tutup(id){$(id).classList.remove('on')}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.ov').classList.remove('on'));
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('on')}));
+
+async function muat(){
+  const {data:d,error}=await db.from('produk').select('*').order('id',{ascending:false});
+  if(error){toast('Gagal memuat: '+error.message);return}
+  data=d||[];
+  const kats=[...new Set(data.map(p=>p.kategori).filter(Boolean))].sort();
+  const cur=$('kat').value;
+  $('kat').innerHTML='<option value="">Semua kategori</option>'+kats.map(k=>`<option>${esc(k)}</option>`).join('');
+  $('kat').value=kats.includes(cur)?cur:'';
+  $('dKat').innerHTML=kats.map(k=>`<option value="${esc(k)}">`).join('');
+  tampil();
+}
+function tampil(){
+  const q=$('q').value.toLowerCase(),k=$('kat').value;
+  const list=data.filter(p=>(!k||p.kategori===k)&&(!q||[p.nama,p.kategori,p.deskripsi,p.spesifikasi].join(' ').toLowerCase().includes(q)));
+  $('empty').style.display=list.length?'none':'block';
+  $('grid').innerHTML=list.map(p=>`<div class="card" data-id="${p.id}">
+    ${p.foto_url?`<img loading="lazy" src="${esc(p.foto_url)}" alt="${esc(p.nama)}">`:'<div class="ph">Belum ada foto</div>'}
+    <div class="ci"><span class="kt">${esc(p.kategori)}</span><span class="nm">${esc(p.nama)}</span><span class="hg">${rp(p.harga)}</span></div>
+    ${isAdmin?`<div class="ad"><button class="b3" data-edit="${p.id}">Edit</button><button class="bd" data-del="${p.id}">Hapus</button></div>`:''}
+  </div>`).join('');
+}
+$('q').oninput=tampil;$('kat').onchange=tampil;
+$('grid').onclick=e=>{
+  const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
+  if(ed){e.stopPropagation();formBuka(+ed.dataset.edit);return}
+  if(dl){e.stopPropagation();hapus(+dl.dataset.del);return}
+  const c=e.target.closest('.card');if(c)detail(+c.dataset.id);
+};
+function detail(id){
+  const p=data.find(x=>x.id===id);if(!p)return;
+  $('detail').innerHTML=`${p.foto_url?`<img src="${esc(p.foto_url)}" alt="" style="width:100%;border-radius:12px">`:''}
+  <span class="kt">${esc(p.kategori)}</span><h2 style="margin:0">${esc(p.nama)}</h2><div class="hg" style="font-size:22px">${rp(p.harga)}</div>
+  ${p.deskripsi?`<div class="pre">${esc(p.deskripsi)}</div>`:''}
+  ${p.spesifikasi?`<h3 style="margin:6px 0 0">Spesifikasi</h3><div class="pre">${esc(p.spesifikasi)}</div>`:''}
+  <button class="b3" data-close>Tutup</button>`;
+  $('detail').querySelector('[data-close]').onclick=()=>tutup('ovDetail');
+  buka('ovDetail');
+}
+
+function setAdmin(s){
+  const em=(s?.user?.email||'').toLowerCase();
+  isAdmin=em===ADMIN;
+  $('adminBar').style.display=isAdmin?'block':'none';
+  $('btnAdmin').textContent=isAdmin?'Mode admin':'Admin';
+  tampil();
+}
+$('btnAdmin').onclick=()=>{if(!isAdmin)buka('ovLogin')};
+$('btnMasuk').onclick=async()=>{
+  const {error}=await db.auth.signInWithPassword({email:$('lEmail').value.trim(),password:$('lPass').value});
+  if(error){toast('Gagal masuk: '+error.message);return}
+  tutup('ovLogin');$('lPass').value='';toast('Berhasil masuk');
+};
+$('btnKeluar').onclick=async()=>{await db.auth.signOut();toast('Sudah keluar')};
+db.auth.onAuthStateChange((_e,s)=>setAdmin(s));
+db.auth.getSession().then(({data})=>setAdmin(data.session));
+
+function formBuka(id){
+  editId=id||null;const p=id?data.find(x=>x.id===id):{};
+  $('fJudul').textContent=id?'Edit produk':'Tambah produk';
+  $('fNama').value=p.nama||'';$('fHarga').value=p.harga||'';$('fKat').value=p.kategori||'';
+  $('fDesk').value=p.deskripsi||'';$('fSpek').value=p.spesifikasi||'';
+  $('fFoto').value='';fotoLama=p.foto_url||'';
+  $('fFotoInfo').textContent=fotoLama?'Sudah ada foto. Pilih file baru hanya jika ingin mengganti.':'';
+  buka('ovForm');
+}
+$('btnTambah').onclick=()=>formBuka();
+$('btnSimpan').onclick=async()=>{
+  const nama=$('fNama').value.trim();
+  if(!nama){toast('Nama produk wajib diisi');return}
+  const btn=$('btnSimpan');btn.disabled=true;btn.textContent='Menyimpan...';
+  try{
+    let foto=fotoLama;
+    const f=$('fFoto').files[0];
+    if(f){
+      const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
+      const path=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+      const up=await db.storage.from('foto-produk').upload(path,f,{contentType:f.type});
+      if(up.error)throw up.error;
+      foto=db.storage.from('foto-produk').getPublicUrl(path).data.publicUrl;
+    }
+    const row={nama,harga:Number($('fHarga').value.replace(/\D/g,''))||0,kategori:$('fKat').value.trim(),
+      deskripsi:$('fDesk').value.trim(),spesifikasi:$('fSpek').value.trim(),foto_url:foto};
+    const r=editId?await db.from('produk').update(row).eq('id',editId):await db.from('produk').insert(row);
+    if(r.error)throw r.error;
+    tutup('ovForm');toast('Tersimpan');await muat();
+  }catch(e){toast('Gagal menyimpan: '+(e.message||e))}
+  btn.disabled=false;btn.textContent='Simpan';
+};
+async function hapus(id){
+  const p=data.find(x=>x.id===id);
+  if(!confirm('Hapus produk "'+(p?.nama||'')+'"?'))return;
+  const {error}=await db.from('produk').delete().eq('id',id);
+  if(error){toast('Gagal menghapus: '+error.message);return}
+  toast('Produk dihapus');muat();
+}
+muat();
+</script>
+</body>
+</html>
