@@ -23,8 +23,9 @@ textarea{min-height:80px}
 .bar{display:flex;gap:8px;flex-wrap:wrap}.bar input{flex:2;min-width:180px}.bar select{flex:1;min-width:120px}
 main{padding:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;position:relative}
 .card img,.ph{width:100%;aspect-ratio:1;object-fit:cover;background:var(--bd);display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px}
+.jml{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:3px 8px;border-radius:20px}
 .ci{padding:12px;display:flex;flex-direction:column;gap:4px;flex:1}
 .kt{font-size:12px;color:var(--mut)}.nm{font-weight:600;font-size:15px}
 .hg{font-weight:800;color:var(--or);font-size:17px}
@@ -42,6 +43,17 @@ label{font-size:13px;color:var(--mut);margin-bottom:-6px}
 footer{text-align:center;padding:26px 16px 34px;color:var(--mut);font-size:13px}
 footer .info{font-size:15px;color:var(--tx);font-weight:600;margin-bottom:12px}
 footer .by{margin-top:18px}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:12px;scrollbar-width:none;flex:none}
+.car::-webkit-scrollbar{display:none}
+.car img{flex:0 0 100%;width:100%;aspect-ratio:1;object-fit:cover;scroll-snap-align:center}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:-2px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--bd)}
+.dots i.on{background:var(--or)}
+.hint{text-align:center;font-size:12px;color:var(--mut);margin-top:-4px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.th{position:relative;width:64px;height:64px}
+.th img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.th button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;padding:0;border-radius:50%;background:#d93636;color:#fff;font-size:14px;line-height:1}
 </style>
 </head>
 <body>
@@ -59,7 +71,7 @@ footer .by{margin-top:18px}
 
 <footer>
   <div class="info">Info pemesanan hubungi</div>
-  <a class="wa" id="waFooter" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>WhatsApp 0851-5660-0924</a>
+  <a class="wa" id="waFooter" target="_blank" rel="noopener"></a>
   <div class="by">Website dibuat oleh Reza Gustina</div>
 </footer>
 
@@ -77,7 +89,9 @@ footer .by{margin-top:18px}
   <label>Kategori</label><select id="fKat"></select>
   <label>Deskripsi</label><textarea id="fDesk"></textarea>
   <label>Spesifikasi</label><textarea id="fSpek"></textarea>
-  <label>Foto produk</label><input id="fFoto" type="file" accept="image/*">
+  <label>Foto produk (maksimal 5, bisa pilih beberapa sekaligus)</label>
+  <div class="thumbs" id="thumbs"></div>
+  <input id="fFoto" type="file" accept="image/*" multiple>
   <div class="kt" id="fFotoInfo"></div>
   <button class="b1" id="btnSimpan">Simpan</button><button class="b3" data-close>Batal</button>
 </div></div>
@@ -91,15 +105,18 @@ const SB_URL='https://dzuzzmdgmvcecqdeavmn.supabase.co';
 const SB_KEY='sb_publishable_GrA4PYBZu5Dhyyu53zKjUw_v8FIfTSZ';
 const ADMIN='testingbbeindihiang@gmail.com';
 const WA='6285156600924';
+const MAKS=5;
 const KATEGORI=['TV','Kulkas','Mesin cuci','AC','Speaker','Kompor gas','Microwave','Setrika','Air fryer','Kipas angin','Lain lain'];
 const db=supabase.createClient(SB_URL,SB_KEY);
-let data=[],isAdmin=false,editId=null,fotoLama='';
+let data=[],isAdmin=false,editId=null,fotos=[];
 const $=id=>document.getElementById(id);
 const rp=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const WAICON='<svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>';
-function waLink(teks){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(teks)}
+const WAICON='<svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>';
+function waLink(t){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(t)}
 $('waFooter').href=waLink('Halo, saya mau tanya produk di Blibli Elektronik Indihiang.');
+$('waFooter').innerHTML=WAICON+'WhatsApp 0851-5660-0924';
+function getFotos(p){return Array.isArray(p.foto_urls)&&p.foto_urls.length?p.foto_urls:(p.foto_url?[p.foto_url]:[])}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3200)}
 function buka(id){$(id).classList.add('on')}
 function tutup(id){$(id).classList.remove('on')}
@@ -127,11 +144,12 @@ function tampil(){
   const q=$('q').value.toLowerCase(),k=$('kat').value;
   const list=data.filter(p=>(!k||p.kategori===k)&&(!q||[p.nama,p.kategori,p.deskripsi,p.spesifikasi].join(' ').toLowerCase().includes(q)));
   $('empty').style.display=list.length?'none':'block';
-  $('grid').innerHTML=list.map(p=>`<div class="card" data-id="${p.id}">
-    ${p.foto_url?`<img loading="lazy" src="${esc(p.foto_url)}" alt="${esc(p.nama)}">`:'<div class="ph">Belum ada foto</div>'}
+  $('grid').innerHTML=list.map(p=>{const f=getFotos(p);return `<div class="card" data-id="${p.id}">
+    ${f.length?`<img loading="lazy" src="${esc(f[0])}" alt="${esc(p.nama)}">`:'<div class="ph">Belum ada foto</div>'}
+    ${f.length>1?`<span class="jml">${f.length} foto</span>`:''}
     <div class="ci"><span class="kt">${esc(p.kategori)}</span><span class="nm">${esc(p.nama)}</span><span class="hg">${rp(p.harga)}</span></div>
     ${isAdmin?`<div class="ad"><button class="b3" data-edit="${p.id}">Edit</button><button class="bd" data-del="${p.id}">Hapus</button></div>`:''}
-  </div>`).join('');
+  </div>`}).join('');
 }
 $('q').oninput=tampil;$('kat').onchange=tampil;
 $('grid').onclick=e=>{
@@ -142,14 +160,21 @@ $('grid').onclick=e=>{
 };
 function detail(id){
   const p=data.find(x=>x.id===id);if(!p)return;
+  const f=getFotos(p);
   const pesan='Halo, saya mau tanya produk: '+p.nama+' ('+rp(p.harga)+')';
-  $('detail').innerHTML=`${p.foto_url?`<img src="${esc(p.foto_url)}" alt="" style="width:100%;border-radius:12px">`:''}
+  $('detail').innerHTML=`${f.length?`<div class="car" id="car">${f.map(u=>`<img src="${esc(u)}" alt="${esc(p.nama)}">`).join('')}</div>`:''}
+  ${f.length>1?`<div class="dots" id="dots">${f.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><div class="hint">Geser untuk melihat foto lainnya</div>`:''}
   <span class="kt">${esc(p.kategori)}</span><h2 style="margin:0">${esc(p.nama)}</h2><div class="hg" style="font-size:22px">${rp(p.harga)}</div>
   ${p.deskripsi?`<div class="pre">${esc(p.deskripsi)}</div>`:''}
   ${p.spesifikasi?`<h3 style="margin:6px 0 0">Spesifikasi</h3><div class="pre">${esc(p.spesifikasi)}</div>`:''}
   <a class="wa" target="_blank" rel="noopener" href="${waLink(pesan)}">${WAICON}Pesan lewat WhatsApp</a>
   <button class="b3" data-close>Tutup</button>`;
   $('detail').querySelector('[data-close]').onclick=()=>tutup('ovDetail');
+  const car=$('car');
+  if(car&&f.length>1)car.onscroll=()=>{
+    const i=Math.round(car.scrollLeft/car.clientWidth);
+    [...$('dots').children].forEach((d,n)=>d.classList.toggle('on',n===i));
+  };
   buka('ovDetail');
 }
 
@@ -170,33 +195,43 @@ $('btnKeluar').onclick=async()=>{await db.auth.signOut();toast('Sudah keluar')};
 db.auth.onAuthStateChange((_e,s)=>setAdmin(s));
 db.auth.getSession().then(({data})=>setAdmin(data.session));
 
+function gambarThumbs(){
+  $('thumbs').innerHTML=fotos.map((u,i)=>`<div class="th"><img src="${esc(u)}" alt=""><button type="button" data-rm="${i}">×</button></div>`).join('');
+  $('fFotoInfo').textContent=fotos.length?`${fotos.length} foto tersimpan. Pilih file baru untuk menambah (maksimal ${MAKS}).`:'';
+}
+$('thumbs').onclick=e=>{
+  const b=e.target.closest('[data-rm]');if(!b)return;
+  fotos.splice(+b.dataset.rm,1);gambarThumbs();
+};
 function formBuka(id){
   editId=id||null;const p=id?data.find(x=>x.id===id):{};
   $('fJudul').textContent=id?'Edit produk':'Tambah produk';
   $('fNama').value=p.nama||'';$('fHarga').value=p.harga||'';
   isiFormKategori(p.kategori||'');
   $('fDesk').value=p.deskripsi||'';$('fSpek').value=p.spesifikasi||'';
-  $('fFoto').value='';fotoLama=p.foto_url||'';
-  $('fFotoInfo').textContent=fotoLama?'Sudah ada foto. Pilih file baru hanya jika ingin mengganti.':'';
+  $('fFoto').value='';fotos=id?[...getFotos(p)]:[];
+  gambarThumbs();
   buka('ovForm');
 }
 $('btnTambah').onclick=()=>formBuka();
 $('btnSimpan').onclick=async()=>{
   const nama=$('fNama').value.trim();
   if(!nama){toast('Nama produk wajib diisi');return}
+  const baru=[...$('fFoto').files];
+  if(fotos.length+baru.length>MAKS){toast('Maksimal '+MAKS+' foto per produk');return}
   const btn=$('btnSimpan');btn.disabled=true;btn.textContent='Menyimpan...';
   try{
-    let foto=fotoLama;
-    const f=$('fFoto').files[0];
-    if(f){
+    const semua=[...fotos];
+    for(const f of baru){
       const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
       const path=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
       const up=await db.storage.from('foto-produk').upload(path,f,{contentType:f.type});
       if(up.error)throw up.error;
-      foto=db.storage.from('foto-produk').getPublicUrl(path).data.publicUrl;
+      semua.push(db.storage.from('foto-produk').getPublicUrl(path).data.publicUrl);
     }
     const row={nama,harga:Number($('fHarga').value.replace(/\D/g,''))||0,kategori:$('fKat').value,
-      deskripsi:$('fDesk').value.trim(),spesifikasi:$('fSpek').value.trim(),foto_url:foto};
+      deskripsi:$('fDesk').value.trim(),spesifikasi:$('fSpek').value.trim(),
+      foto_url:semua[0]||null,foto_urls:semua};
     const r=editId?await db.from('produk').update(row).eq('id',editId):await db.from('produk').insert(row);
     if(r.error)throw r.error;
     tutup('ovForm');toast('Tersimpan');await muat();
