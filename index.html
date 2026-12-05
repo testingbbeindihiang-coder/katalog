@@ -24,8 +24,10 @@ textarea{min-height:80px}
 main{padding:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;position:relative}
+.fw{position:relative}
 .card img,.ph{width:100%;aspect-ratio:1;object-fit:cover;background:var(--bd);display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px}
 .jml{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:3px 8px;border-radius:20px}
+.tap{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-size:12px;font-weight:600;text-align:center;padding:22px 8px 9px}
 .ci{padding:12px;display:flex;flex-direction:column;gap:4px;flex:1}
 .kt{font-size:12px;color:var(--mut)}.nm{font-weight:600;font-size:15px}
 .hg{font-weight:800;color:var(--or);font-size:17px}
@@ -145,8 +147,11 @@ function tampil(){
   const list=data.filter(p=>(!k||p.kategori===k)&&(!q||[p.nama,p.kategori,p.deskripsi,p.spesifikasi].join(' ').toLowerCase().includes(q)));
   $('empty').style.display=list.length?'none':'block';
   $('grid').innerHTML=list.map(p=>{const f=getFotos(p);return `<div class="card" data-id="${p.id}">
-    ${f.length?`<img loading="lazy" src="${esc(f[0])}" alt="${esc(p.nama)}">`:'<div class="ph">Belum ada foto</div>'}
-    ${f.length>1?`<span class="jml">${f.length} foto</span>`:''}
+    <div class="fw">
+      ${f.length?`<img loading="lazy" src="${esc(f[0])}" alt="${esc(p.nama)}">`:'<div class="ph">Belum ada foto</div>'}
+      ${f.length>1?`<span class="jml">${f.length} foto</span>`:''}
+      <span class="tap">Ketuk untuk melihat produk</span>
+    </div>
     <div class="ci"><span class="kt">${esc(p.kategori)}</span><span class="nm">${esc(p.nama)}</span><span class="hg">${rp(p.harga)}</span></div>
     ${isAdmin?`<div class="ad"><button class="b3" data-edit="${p.id}">Edit</button><button class="bd" data-del="${p.id}">Hapus</button></div>`:''}
   </div>`}).join('');
