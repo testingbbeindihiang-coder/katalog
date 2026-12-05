@@ -63,7 +63,7 @@ label{font-size:13px;color:var(--mut);margin-bottom:-6px}
   <h2 style="margin:0" id="fJudul">Tambah produk</h2>
   <label>Nama produk</label><input id="fNama">
   <label>Harga (angka saja, tanpa titik)</label><input id="fHarga" inputmode="numeric">
-  <label>Kategori</label><input id="fKat" list="dKat" placeholder="Contoh: TV, Kulkas, Mesin Cuci"><datalist id="dKat"></datalist>
+  <label>Kategori</label><select id="fKat"></select>
   <label>Deskripsi</label><textarea id="fDesk"></textarea>
   <label>Spesifikasi</label><textarea id="fSpek"></textarea>
   <label>Foto produk</label><input id="fFoto" type="file" accept="image/*">
@@ -79,6 +79,7 @@ label{font-size:13px;color:var(--mut);margin-bottom:-6px}
 const SB_URL='https://dzuzzmdgmvcecqdeavmn.supabase.co';
 const SB_KEY='sb_publishable_GrA4PYBZu5Dhyyu53zKjUw_v8FIfTSZ';
 const ADMIN='testingbbeindihiang@gmail.com';
+const KATEGORI=['TV','Kulkas','Mesin cuci','AC','Speaker','Kompor gas','Microwave','Setrika','Air fryer','Kipas angin','Lain lain'];
 const db=supabase.createClient(SB_URL,SB_KEY);
 let data=[],isAdmin=false,editId=null,fotoLama='';
 const $=id=>document.getElementById(id);
@@ -90,15 +91,21 @@ function tutup(id){$(id).classList.remove('on')}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.ov').classList.remove('on'));
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('on')}));
 
+function isiFormKategori(pilih){
+  const daftar=[...KATEGORI];
+  if(pilih&&!daftar.includes(pilih))daftar.push(pilih);
+  $('fKat').innerHTML=daftar.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  $('fKat').value=pilih||KATEGORI[0];
+}
 async function muat(){
   const {data:d,error}=await db.from('produk').select('*').order('id',{ascending:false});
   if(error){toast('Gagal memuat: '+error.message);return}
   data=d||[];
-  const kats=[...new Set(data.map(p=>p.kategori).filter(Boolean))].sort();
+  const dipakai=new Set(data.map(p=>p.kategori).filter(Boolean));
+  const urut=[...KATEGORI.filter(k=>dipakai.has(k)),...[...dipakai].filter(k=>!KATEGORI.includes(k)).sort()];
   const cur=$('kat').value;
-  $('kat').innerHTML='<option value="">Semua kategori</option>'+kats.map(k=>`<option>${esc(k)}</option>`).join('');
-  $('kat').value=kats.includes(cur)?cur:'';
-  $('dKat').innerHTML=kats.map(k=>`<option value="${esc(k)}">`).join('');
+  $('kat').innerHTML='<option value="">Semua kategori</option>'+urut.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  $('kat').value=urut.includes(cur)?cur:'';
   tampil();
 }
 function tampil(){
@@ -149,7 +156,8 @@ db.auth.getSession().then(({data})=>setAdmin(data.session));
 function formBuka(id){
   editId=id||null;const p=id?data.find(x=>x.id===id):{};
   $('fJudul').textContent=id?'Edit produk':'Tambah produk';
-  $('fNama').value=p.nama||'';$('fHarga').value=p.harga||'';$('fKat').value=p.kategori||'';
+  $('fNama').value=p.nama||'';$('fHarga').value=p.harga||'';
+  isiFormKategori(p.kategori||'');
   $('fDesk').value=p.deskripsi||'';$('fSpek').value=p.spesifikasi||'';
   $('fFoto').value='';fotoLama=p.foto_url||'';
   $('fFotoInfo').textContent=fotoLama?'Sudah ada foto. Pilih file baru hanya jika ingin mengganti.':'';
@@ -170,7 +178,7 @@ $('btnSimpan').onclick=async()=>{
       if(up.error)throw up.error;
       foto=db.storage.from('foto-produk').getPublicUrl(path).data.publicUrl;
     }
-    const row={nama,harga:Number($('fHarga').value.replace(/\D/g,''))||0,kategori:$('fKat').value.trim(),
+    const row={nama,harga:Number($('fHarga').value.replace(/\D/g,''))||0,kategori:$('fKat').value,
       deskripsi:$('fDesk').value.trim(),spesifikasi:$('fSpek').value.trim(),foto_url:foto};
     const r=editId?await db.from('produk').update(row).eq('id',editId):await db.from('produk').insert(row);
     if(r.error)throw r.error;
