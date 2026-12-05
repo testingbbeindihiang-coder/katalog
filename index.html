@@ -252,5 +252,21 @@ async function hapus(id){
 }
 muat();
 </script>
+<style>
+.popup-harga{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:420px;background:#fff;color:#1a1a1a;padding:14px 44px 14px 16px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:14px;line-height:1.4;z-index:9999}
+.popup-harga button{position:absolute;top:8px;right:10px;border:none;background:transparent;font-size:24px;line-height:1;color:#555}
+.popup-harga.hilang{display:none}
+</style>
+
+<div id="popup-harga" class="popup-harga">
+  <span>Harga yang tercantum pada katalog dapat berubah sewaktu-waktu</span>
+  <button id="tutup-popup" aria-label="Tutup">&times;</button>
+</div>
+
+<script>
+document.getElementById('tutup-popup').addEventListener('click',function(){
+  document.getElementById('popup-harga').classList.add('hilang');
+});
+</script>
 </body>
 </html>
