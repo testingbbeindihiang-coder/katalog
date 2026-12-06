@@ -288,6 +288,26 @@ muat();
 .btn-wa + .row{margin-top:10px}
 body:has(#detBox.open) .wa-float{display:none}
 </style>
+  <style>
+.cap-foto{font-size:11px;font-style:italic;color:inherit;opacity:.7;text-align:center;margin:6px 0 0;line-height:1.4}
+</style>
+<script>
+(function(){
+  var TEKS='Foto yang ditampilkan merupakan dokumentasi produk asli dari toko kami, bukan sekadar gambar ilustrasi.';
+  function pasang(){
+    document.querySelectorAll('#detBox img').forEach(function(img){
+      var n=img.nextElementSibling;
+      if(n&&n.classList.contains('cap-foto'))return;
+      var p=document.createElement('p');
+      p.className='cap-foto';
+      p.textContent=TEKS;
+      img.insertAdjacentElement('afterend',p);
+    });
+  }
+  pasang();
+  new MutationObserver(pasang).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 <div class="wa-bubble" id="waBubble">
   <span>Harga bisa berubah, harap konfirmasi harga dan stok</span>
   <button type="button" aria-label="Tutup" onclick="document.getElementById('waBubble').style.display='none'">×</button>
