@@ -6,51 +6,53 @@
 <title>Katalog Elektronik</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
 <style>
-:root{--bg:#0e1424;--card:#161f3a;--line:#2a3560;--text:#eef1fb;--mute:#93a0c8;--blue:#6b9bf8;--orange:#e8854d;--red:#d9534f}
+:root{--bg:#FFFFFF;--card:#FFFFFF;--line:#0095DA;--text:#0066B3;--mute:#0066B3;--blue:#0095DA;--orange:#0095DA;--red:#d9534f}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:40px}
-header{background:linear-gradient(135deg,#6b9bf8,#4f7fe0);padding:calc(20px + env(safe-area-inset-top,0px)) 16px 16px}
+header{background:linear-gradient(135deg,#0066B3,#0095DA);color:#FFFFFF;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 16px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 h1{margin:0;font-size:22px;letter-spacing:.2px}
 .sub{margin:6px 0 14px;font-size:14px;opacity:.9}
 button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 16px;color:#fff}
 .btn-admin{background:rgba(255,255,255,.25)}
-.btn-main{background:var(--orange);font-weight:600}
-.btn-ghost{background:transparent;border:1px solid var(--line)}
+.btn-main{background:#0095DA;font-weight:600}
+.btn-ghost{background:#FFFFFF;color:#0066B3;border:1px solid var(--line)}
 .btn-del{background:var(--red)}
-.btn-edit{background:#2f4b8f}
+.btn-edit{background:#0066B3}
 .bar{display:flex;gap:10px}
-input,select,textarea{width:100%;font:inherit;color:var(--text);background:#111a33;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+input,select,textarea{width:100%;font:inherit;color:var(--text);background:#FFFFFF;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+input::placeholder,textarea::placeholder{color:#0066B3;opacity:.55}
 textarea{min-height:90px;resize:vertical}
 .bar input{flex:1}.bar select{width:42%}
 main{padding:16px}
 .tools{margin-bottom:14px}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
-.item{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.pic{position:relative;aspect-ratio:4/3;background:#25305a center/cover no-repeat;cursor:pointer;display:flex;align-items:flex-end}
-.pic span{width:100%;padding:18px 10px 8px;text-align:center;font-size:13px;background:linear-gradient(transparent,rgba(0,0,0,.75))}
-.cnt{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);border-radius:10px;padding:3px 9px;font-size:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,102,179,.15)}
+.pic{position:relative;aspect-ratio:4/3;background:#0095DA center/cover no-repeat;cursor:pointer;display:flex;align-items:flex-end}
+.pic span{width:100%;padding:18px 10px 8px;text-align:center;font-size:13px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.cnt{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;border-radius:10px;padding:3px 9px;font-size:12px}
 .info{padding:14px}
-.cat{color:var(--mute);font-size:13px}
+.cat{color:#0095DA;font-size:13px}
 .name{font-weight:600;margin:4px 0}
-.price{color:var(--orange);font-weight:700;font-size:20px}
+.price{color:#0066B3;font-weight:700;font-size:20px}
 .acts{display:flex;gap:8px;margin-top:12px}.acts button{flex:1;padding:9px}
 .empty,.msg{text-align:center;color:var(--mute);padding:30px 10px}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;z-index:10}
 .overlay.open{display:flex}
-.sheet{background:#141c36;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px))}
+.sheet{background:#FFFFFF;color:var(--text);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px))}
 .sheet h2{margin:0 0 14px}
 label{display:block;margin:12px 0 6px;color:var(--mute);font-size:14px}
 .row{display:flex;gap:10px;margin-top:18px}.row button{flex:1}
-.err{color:#ff8f8b;font-size:14px;margin-top:10px;min-height:18px}
+.err{color:#d9534f;font-size:14px;margin-top:10px;min-height:18px}
 .gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-bottom:6px}
 .gal img{flex:0 0 100%;width:100%;scroll-snap-align:center;border-radius:14px}
 .hint{color:var(--mute);font-size:12px;margin-bottom:10px}
 .detail pre{white-space:pre-wrap;font:inherit;color:var(--text);margin:4px 0 10px}
 .thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-.th{position:relative;width:68px;height:68px;border-radius:10px;background:#25305a center/cover no-repeat}
-.th b{position:absolute;top:-7px;right:-7px;background:var(--red);border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;font-size:15px;cursor:pointer}
+.th{position:relative;width:68px;height:68px;border-radius:10px;background:#0095DA center/cover no-repeat}
+.th b{position:absolute;top:-7px;right:-7px;background:var(--red);color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;font-size:15px;cursor:pointer}
 .hide{display:none!important}
+.cap-foto{font-size:11px;font-style:italic;color:inherit;opacity:.7;text-align:center;margin:6px 0 0;line-height:1.4}
 </style>
 </head>
 <body>
@@ -262,7 +264,8 @@ $("detBox").addEventListener("click", e => { if (e.target.id === "detBox") tutup
 db.auth.getSession().then(({ data }) => { setAdmin(!!data.session); });
 muat();
 </script>
-  <!-- Tombol WhatsApp -->
+
+<!-- Tombol WhatsApp -->
 <a href="https://wa.me/6285156600924?text=Halo%2C%20saya%20tertarik%20dengan%20produk%20di%20katalog%20Anda"
    class="wa-float" target="_blank" rel="noopener" aria-label="Chat via WhatsApp">
   <svg viewBox="0 0 32 32" width="30" height="30" fill="#fff" aria-hidden="true">
@@ -288,9 +291,7 @@ muat();
 .btn-wa + .row{margin-top:10px}
 body:has(#detBox.open) .wa-float{display:none}
 </style>
-  <style>
-.cap-foto{font-size:11px;font-style:italic;color:inherit;opacity:.7;text-align:center;margin:6px 0 0;line-height:1.4}
-</style>
+
 <script>
 (function(){
   var TEKS='Foto yang ditampilkan merupakan dokumentasi produk asli dari toko kami, bukan sekadar gambar ilustrasi.';
@@ -308,6 +309,7 @@ body:has(#detBox.open) .wa-float{display:none}
   new MutationObserver(pasang).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+
 <div class="wa-bubble" id="waBubble">
   <span>Harga bisa berubah, harap konfirmasi harga dan stok</span>
   <button type="button" aria-label="Tutup" onclick="document.getElementById('waBubble').style.display='none'">×</button>
@@ -320,7 +322,8 @@ body:has(#detBox.open) .wa-float{display:none}
   bottom:calc(16px + 56px + 14px + env(safe-area-inset-bottom, 0px));
   max-width:230px;
   background:#fff;
-  color:#1a1f36;
+  color:#0066B3;
+  border:1px solid #0095DA;
   font-size:13px;
   line-height:1.4;
   padding:10px 12px;
@@ -335,11 +338,13 @@ body:has(#detBox.open) .wa-float{display:none}
   right:22px;bottom:-6px;
   width:12px;height:12px;
   background:#fff;
+  border-right:1px solid #0095DA;
+  border-bottom:1px solid #0095DA;
   transform:rotate(45deg);
 }
 .wa-bubble button{
   background:none;border:0;padding:0 2px;
-  color:#8a92ad;font-size:18px;line-height:1;cursor:pointer;
+  color:#0066B3;font-size:18px;line-height:1;cursor:pointer;
 }
 body:has(.overlay.open) .wa-bubble{display:none}
 </style>
