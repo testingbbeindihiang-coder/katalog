@@ -288,5 +288,40 @@ muat();
 .btn-wa + .row{margin-top:10px}
 body:has(#detBox.open) .wa-float{display:none}
 </style>
+<div class="wa-bubble" id="waBubble">
+  <span>Harga bisa berubah, harap konfirmasi harga dan stok</span>
+  <button type="button" aria-label="Tutup" onclick="document.getElementById('waBubble').style.display='none'">×</button>
+</div>
+
+<style>
+.wa-bubble{
+  position:fixed;
+  right:16px;
+  bottom:calc(16px + 56px + 14px + env(safe-area-inset-bottom, 0px));
+  max-width:230px;
+  background:#fff;
+  color:#1a1f36;
+  font-size:13px;
+  line-height:1.4;
+  padding:10px 12px;
+  border-radius:14px;
+  box-shadow:0 4px 14px rgba(0,0,0,.3);
+  display:flex;align-items:flex-start;gap:8px;
+  z-index:9998;
+}
+.wa-bubble::after{
+  content:"";
+  position:absolute;
+  right:22px;bottom:-6px;
+  width:12px;height:12px;
+  background:#fff;
+  transform:rotate(45deg);
+}
+.wa-bubble button{
+  background:none;border:0;padding:0 2px;
+  color:#8a92ad;font-size:18px;line-height:1;cursor:pointer;
+}
+body:has(.overlay.open) .wa-bubble{display:none}
+</style>
 </body>
 </html>
