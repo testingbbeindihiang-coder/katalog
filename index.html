@@ -243,6 +243,7 @@ $("grid").onclick = async e => {
       <div class="price">${rupiah(p.harga)}</div>
       ${p.deskripsi ? `<label>Deskripsi</label><pre>${esc(p.deskripsi)}</pre>` : ""}
       ${p.spesifikasi ? `<label>Spesifikasi</label><pre>${esc(p.spesifikasi)}</pre>` : ""}
+      <a class="btn-wa" target="_blank" rel="noopener" href="https://wa.me/6285156600924?text=${encodeURIComponent('Halo, saya mau tanya produk: ' + p.nama + ' (' + rupiah(p.harga) + ')')}">Chat via WhatsApp</a>
       <div class="row"><button class="btn-ghost" id="detTutup">Tutup</button></div>`;
     $("detTutup").onclick = () => tutup("detBox");
     buka("detBox");
@@ -283,34 +284,9 @@ muat();
   transition:transform .2s;
 }
 .wa-float:active{transform:scale(.94)}
+.btn-wa{display:flex;align-items:center;justify-content:center;margin-top:18px;padding:13px 16px;background:#25D366;color:#fff;font-weight:600;border-radius:12px;text-decoration:none}
+.btn-wa + .row{margin-top:10px}
+body:has(#detBox.open) .wa-float{display:none}
 </style>
-
-<script>
-(function () {
-  var wa = document.querySelector(".wa-float");
-  if (!wa) return;
-  var base = wa.href.split("?")[0];
-  var pesanUmum = "Halo, saya tertarik dengan produk di katalog Anda";
-
-  function buatPesan() {
-    var box = document.getElementById("detBox");
-    var h = document.querySelector("#detIsi h2");
-    var pr = document.querySelector("#detIsi .price");
-    var s = box ? getComputedStyle(box) : null;
-    var terbuka = s && s.display !== "none" && s.visibility !== "hidden" && box.getClientRects().length > 0;
-    if (terbuka && h) {
-      return "Halo, saya mau tanya produk: " + h.textContent.trim() +
-        (pr ? " (" + pr.textContent.trim() + ")" : "");
-    }
-    return pesanUmum;
-  }
-
-  ["pointerdown", "click"].forEach(function (ev) {
-    wa.addEventListener(ev, function () {
-      wa.href = base + "?text=" + encodeURIComponent(buatPesan());
-    });
-  });
-})();
-</script>
 </body>
 </html>
