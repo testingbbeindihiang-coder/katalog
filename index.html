@@ -284,5 +284,33 @@ muat();
 }
 .wa-float:active{transform:scale(.94)}
 </style>
+
+<script>
+(function () {
+  var wa = document.querySelector(".wa-float");
+  if (!wa) return;
+  var base = wa.href.split("?")[0];
+  var pesanUmum = "Halo, saya tertarik dengan produk di katalog Anda";
+
+  function buatPesan() {
+    var box = document.getElementById("detBox");
+    var h = document.querySelector("#detIsi h2");
+    var pr = document.querySelector("#detIsi .price");
+    var s = box ? getComputedStyle(box) : null;
+    var terbuka = s && s.display !== "none" && s.visibility !== "hidden" && box.getClientRects().length > 0;
+    if (terbuka && h) {
+      return "Halo, saya mau tanya produk: " + h.textContent.trim() +
+        (pr ? " (" + pr.textContent.trim() + ")" : "");
+    }
+    return pesanUmum;
+  }
+
+  ["pointerdown", "click"].forEach(function (ev) {
+    wa.addEventListener(ev, function () {
+      wa.href = base + "?text=" + encodeURIComponent(buatPesan());
+    });
+  });
+})();
+</script>
 </body>
 </html>
